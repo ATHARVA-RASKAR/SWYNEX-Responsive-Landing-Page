@@ -4,7 +4,7 @@ import Hero from './components/Hero';
 import About from './components/About';
 import Features from './components/Features';
 import Footer from './components/Footer';
-import TaskSection from './components/TaskSection';
+import EmployeeSection from './components/EmployeeSection';
 import Testimonials from './components/Testimonials';
 
 import { useEffect } from "react";
@@ -24,7 +24,7 @@ function App() {
       <Navbar />
       <Hero />
       <Features />
-      <TaskSection />
+      <EmployeeSection />
       <About />
       <Testimonials />
       <Footer />

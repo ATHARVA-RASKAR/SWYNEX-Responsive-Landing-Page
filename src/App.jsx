@@ -4,6 +4,8 @@ import Hero from './components/Hero';
 import About from './components/About';
 import Features from './components/Features';
 import Footer from './components/Footer';
+import TaskSection from './components/TaskSection';
+import Testimonials from './components/Testimonials';
 
 import { useEffect } from "react";
 import AOS from "aos";
@@ -19,11 +21,13 @@ function App() {
 
   return (
     <>
-      <Navbar/>
-      <Hero/>
-      <Footer/>
-      <About/>
-      <Features/>
+      <Navbar />
+      <Hero />
+      <Features />
+      <TaskSection />
+      <About />
+      <Testimonials />
+      <Footer />
     </>
   )
 }

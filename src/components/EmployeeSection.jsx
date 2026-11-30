@@ -4,75 +4,112 @@ import EmployeeForm from "./EmployeeForm";
 import EmployeeList from "./EmployeeList";
 import EmployeeStats from "./EmployeeStats";
 import SearchBar from "./SearchBar";
+import Toast from "./Toast";
 
 function EmployeeSection() {
 
-  const [employees, setEmployees] = useState([]);
+  // Load employees from localStorage on page refresh
+  const [employees, setEmployees] = useState(() => {
+
+    const savedEmployees =
+      localStorage.getItem("employees");
+
+    return savedEmployees
+      ? JSON.parse(savedEmployees)
+      : [];
+  });
+
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [toast, setToast] = useState("");
 
+  // Fetch API users when page loads
   useEffect(() => {
 
+    // Only fetch API users first time
+    if (employees.length > 0) {
+      setLoading(false);
+      return;
+    }
     fetch(
       "https://jsonplaceholder.typicode.com/users"
-    ).then((res) => {
-
+    )
+      .then((res) => {
         if (!res.ok) {
           throw new Error(
             "Failed to fetch users"
           );
         }
         return res.json();
-
-      }).then((data) => {
+      })
+      .then((data) => {
         setEmployees(data);
         setLoading(false);
-
-      }).catch((err) => {
+      })
+      .catch((err) => {
         setError(err.message);
         setLoading(false);
       });
-
   }, []);
 
-  const addEmployee = (
-    employee
-  ) => {
+  // Save employees in localStorage
+  useEffect(() => {
 
+    if (employees.length > 0) {
+      localStorage.setItem(
+        "employees",
+        JSON.stringify(employees)
+      );
+    }
+  }, [employees]);
+
+  // Add Employee
+  const addEmployee = (employee) => {
     setEmployees([
       ...employees,
+
       {
         id: Date.now(),
+
         ...employee,
+
         company: {
-          name:
-            employee.company,
+          name: employee.company,
         },
+
         address: {
-          city:
-            employee.city,
+          city: employee.city,
         },
       },
     ]);
+
+    // Success notification
+    setToast(
+      "✅ Employee Added Successfully"
+    );
+
+    setTimeout(() => {
+      setToast("");
+    }, 3000);
   };
 
-  const deleteEmployee = (
-    id
-  ) => {
+  // Delete Employee
+  const deleteEmployee = (id) => {
 
     setEmployees(
       employees.filter(
-        (employee) =>
-          employee.id !== id
+        (employee) =>employee.id !== id
       )
     );
   };
 
+  // Search Employee
   const filteredEmployees =
     employees.filter(
       (employee) =>
-        employee.name.toLowerCase()
+        employee.name
+          .toLowerCase()
           .includes(
             search.toLowerCase()
           )
@@ -80,31 +117,37 @@ function EmployeeSection() {
 
   return (
     <section className="employee-section">
+
       <h2>Employee Directory</h2>
 
+      {/* Success Message */}
+      <Toast message={toast}/>
+
+      {/* Add Employee Form */}
       <EmployeeForm addEmployee={addEmployee}/>
 
+      {/* Search Employee */}
       <SearchBar setSearch={setSearch}/>
 
-      <EmployeeStats employees={employees}/>
+      {/* Employee Statistics */}
+      <EmployeeStats employees={employees}
+      />
+      {/* Loading State */}
+      {loading && (
+        <h3>Loading Users...</h3>
+      )}
 
-      {loading &&
-      <h3>Loading Users...</h3>
-      }
+      {/* Error State */}
+      {error && (
+        <h3 className="error">{error}</h3>
+      )}
 
-      {error &&
-      <h3>{error}</h3>}
-
+      {/* Employee Cards */}
       <EmployeeList
-        employees={
-          filteredEmployees
-        }
-        deleteEmployee={
-          deleteEmployee
-        }
+        employees={filteredEmployees}
+        deleteEmployee={deleteEmployee}
       />
     </section>
   );
 }
-
 export default EmployeeSection;
